@@ -1,14 +1,15 @@
 /** 公开职业内容：只维护去敏摘要，不存放内部资料、字段或实验数值。 */
 export const careerContent = {
-  updatedAt: '2026-11-20',
+  updatedAt: '2026-12-15',
   internshipOverview: {
     didi: {
       bullets: [
-        { title: 'FieldOps 联合治理', text: '负责特征与策略治理子系统设计，验收两类知识文档的离线批量导出；现推进多个 Agent 子模块的编排与集成。' },
-        { title: 'FP 研究与 Pattern 发现', text: '用 PySpark GBT 开展树模型实验；在宽特征研究中对照输入、检查消融和完整路径，审查候选取舍与反证，沉淀 Pattern Discovery SOP。' },
+        { title: 'FieldOps 与多 Agent 编排', text: '我负责 FieldOps 治理子系统的设计与离线验收，并推进多个 Agent 子模块的编排与集成。团队已在寻优预处理中试用治理语义库。我把交接、复核和中断恢复拆成对照实验，用接手方实际交出的文件评估结果。' },
+        { title: '阈值寻优与稳定性验证', text: '接手寻优稳定性研究后，我先用合成订单复算，检查数值精度、跨期表现和多条策略的覆盖重叠，据此排定原工程的复测顺序。' },
+        { title: 'FP 研究与 Pattern 发现', text: '我用 PySpark GBT 探索候选，核查代理标签与样本来源的关系，再用特征消融和完整路径回放筛选值得业务复核的组合。' },
         { title: '钱包与外卖字段治理', text: '组织字段语义、使用条件与质量关系研究，将钱包方法迁移到外卖，完成治理 SOP 和分业务知识交付。' },
       ],
-      progress: '两项研究已完成交付；FieldOps 已形成工程实现并持续开发。',
+      progress: '字段治理和误伤候选研究已交付。FieldOps 完成本地复现，整体集成与生产上线仍待验收。',
     },
     zeekr: {
       bullets: [

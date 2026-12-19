@@ -12,19 +12,21 @@ const get = async (target) => {
 const htmlResponse = await get(url);
 const html = await htmlResponse.text();
 assert.match(html, /阿基米达/);
+assert.match(html, /统计建模 · 智能决策 · Agent 研发/);
+assert.match(html, /2026-12-15/);
 assert.doesNotMatch(html, /沈鑫达/, 'Public homepage must not disclose the career-view name');
 assert.match(html, /2028年6月毕业 · 计划参加2027年秋招/);
 assert.doesNotMatch(html, /2027届校招|首集制作验收中|尚未作为已发布作品展示/);
 assert.match(html, /研究与交付已结项/);
 for (const method of ['历史树模型实验使用 PySpark GBT', 'LightGBM 是尝试过的方案', '另在宽特征消融中']) assert(html.includes(method), `Model method missing: ${method}`);
 assert.doesNotMatch(html, /XGBoost\s*\/\s*LightGBM|LightGBM 的平均精度|LightGBM 移除一组特征/);
-for (const capability of ['FieldOps', '治理子系统的设计与离线验收', '多个 Agent 子模块的编排与集成', '离线导出已验收 · 集成验证中', 'RAG 接入与周期调度仍在推进', '离线导出不等于远端入库或生产上线', 'Risk Decision Lab', '2026年11月更新 · 阿基米达个人作品。']) assert(html.includes(capability), `Project content missing: ${capability}`);
+for (const capability of ['FieldOps', '治理子系统的设计与离线验收', '多个 Agent 子模块的编排与集成', '离线导出已验收 · 集成验证中', '远端 RAG 消费与周期调度尚待验证', '整体集成与生产上线仍待验收', '寻优预处理中试用治理语义库', '独立合成回放', 'Risk Decision Lab', '2026年11月更新 · 阿基米达个人作品。']) assert(html.includes(capability), `Project content missing: ${capability}`);
 for (const finding of ['合并去重', '正例均来自补充样本', '样本来源差异', '平均精度（AP）比 AUC 下降得更明显', '研究结项不等于误伤认证']) assert(html.includes(finding), `Risk research evidence missing: ${finding}`);
 assert.match(html, /日均3,?000\+条销售记录/);
 assert.match(html, /周均20万\+条业务数据/);
 assert.match(html, /2025\.02—2025\.06/);
 assert.doesNotMatch(html, /3000\+销售终端|20万\+潜在购车用户/);
-for (const id of ['fieldops', 'risk-pattern', 'feature-research', 'risk-lab', 'fieldops-purpose', 'fieldops-engineering', 'risk-discovery', 'risk-validation', 'field-governance', 'risk-lab-method', 'ai', 'ai-case-0', 'ai-case-1', 'risk-phase-0', 'risk-phase-1', 'risk-phase-2']) assert(html.includes(`id="${id}"`), `Public case or legacy anchor missing: ${id}`);
+for (const id of ['orchestration', 'optimization', 'fieldops', 'risk-pattern', 'feature-research', 'risk-lab', 'fieldops-purpose', 'fieldops-engineering', 'risk-discovery', 'risk-validation', 'field-governance', 'risk-lab-method', 'ai', 'ai-case-0', 'ai-case-1', 'risk-phase-0', 'risk-phase-1', 'risk-phase-2']) assert(html.includes(`id="${id}"`), `Public case or legacy anchor missing: ${id}`);
 for (const href of ['https://github.com/ArchimeDAs0612/archimeda-risk-lab', 'https://archimedas0612.github.io/archimeda-risk-lab/']) assert(html.includes(`href="${href}"`), `Public lab link missing: ${href}`);
 assert.doesNotMatch(html, /独立 Agent 未实现部署|未实现、运行或部署该系统|不是已实现、运行或部署的独立系统/);
 assert.doesNotMatch(html, /EP001—EP012|只回了三条消息|Motion 重制版已完成/);
@@ -61,7 +63,7 @@ for (const [slug, evidence] of [['p02', ['PySpark GBT', '真实 OOT']], ['p04', 
   assert(!detail.includes('沈鑫达'), 'Public case leaked career identity');
   for (const item of evidence) assert(detail.includes(item), 'Case evidence missing: ' + item);
 }
-const assets = ['work/project.css', ...styles, ...images, 'favicon.svg', 'images/brands/didi.svg', 'images/brands/zeekr.svg', posterPath, '404.html', 'from/intro.css', 'from/intro.js'];
+const assets = ['work/project.css', 'work/p04/note.css', ...styles, ...images, 'favicon.svg', 'images/brands/didi.svg', 'images/brands/zeekr.svg', posterPath, '404.html', 'from/intro.css', 'from/intro.js'];
 await Promise.all(assets.map(async (asset) => {
   const response = await get(new URL(asset, url));
   if (images.includes(asset)) assert.match(response.headers.get('content-type'), /^image\//);

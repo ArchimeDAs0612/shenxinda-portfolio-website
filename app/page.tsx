@@ -12,7 +12,6 @@ import { PortfolioHero } from './components/PortfolioHero';
 import { MobileOpening } from './components/MobileOpening';
 import { InternshipOverview } from './components/ZeekrJourney';
 import { PortalShare } from './components/PortalShare';
-import { portalContent } from '../content/portal-content';
 import { PersonalFilm } from './components/PersonalFilm';
 import { promoContent } from '../content/promo-content';
 
@@ -148,16 +147,17 @@ export function PortfolioPage({ view = 'public' }: { view?: PortalView }) {
             {navItems.map(([id, label]) => <a className={active === id ? 'active' : ''} aria-current={active === id ? 'location' : undefined} href={`#${id}`} key={id}>{label}</a>)}
           </div>
           <details className="mobile-nav"><summary>导航</summary><div>{[...navItems, ['education', '教育背景'] as const].map(([id, label]) => <a href={`#${id}`} key={id} onClick={(event) => event.currentTarget.closest('details')?.removeAttribute('open')}>{label}</a>)}</div></details>
+          <AmbientMusic />
           <a className="contact-button" href="#contact">联系我</a>
         </nav>
       </header>
 
       <PortfolioHero view={view} />
       {promoContent.published && <PersonalFilm />}
-      <section className="chapter portal-career" id="internships" aria-labelledby="internships-title"><span id="work" className="anchor-alias" /><div className="portal-section-heading"><span className="chapter-ordinal" aria-hidden="true">01</span><p className="eyebrow">实习经历</p><h2 id="internships-title">两段经历，一条能力路径。</h2><p className="portal-lead">从经营分析与自动化，到支付风险研究与 Agent 工程。</p></div><InternshipOverview /></section>
+      <section className="chapter portal-career" id="internships" aria-labelledby="internships-title"><span id="work" className="anchor-alias" /><div className="portal-section-heading"><span className="chapter-ordinal" aria-hidden="true">01</span><p className="eyebrow">实习经历</p><h2 id="internships-title">从经营分析到支付风控</h2><p className="portal-lead">在极氪，我把经营报表的清洗和计算自动化。在滴滴，我做风险建模，也研究如何让多个 Agent 协作交付。</p></div><InternshipOverview /></section>
 
       <section className="chapter projects-section" id="projects" aria-labelledby="projects-title">
-        <div className="portal-section-heading"><span className="chapter-ordinal" aria-hidden="true">02</span><p className="eyebrow">项目与实践</p><h2 id="projects-title">研究形成方法，<br />工程承接判断。</h2><p className="portal-lead">三个职业案例，一个公开实验室。FieldOps 持续推进工程建设；风险研究与字段治理已完成研究交付。</p></div>
+        <div className="portal-section-heading"><span className="chapter-ordinal" aria-hidden="true">02</span><p className="eyebrow">项目与实践</p><h2 id="projects-title">支付决策与算法实践</h2><p className="portal-lead">从样本来源推敲模型结论，用下游交付检查 Agent 协作，再回到订单集合评估策略变化。</p></div>
         <PublicProjects />
       </section>
 
@@ -198,7 +198,7 @@ export function PortfolioPage({ view = 'public' }: { view?: PortalView }) {
         <div className="contact-intro">
           <p className="eyebrow light">联系我</p>
           <h2 id="contact-title">保持判断，<br />持续进化。</h2>
-          <p>{career ? '欢迎交流风险决策、机器学习与 AI 实践，也欢迎职业机会、同行交流与内容合作。' : '欢迎交流统计思考、AI 创作与新的合作可能，也欢迎职业与同行交流。'}</p>
+          <p>欢迎交流机器学习、智能决策和 Agent 研发，也欢迎实习机会与创作合作。</p>
           <PortalShare career={career} />
         </div>
 
@@ -236,9 +236,7 @@ export function PortfolioPage({ view = 'public' }: { view?: PortalView }) {
         </div>
       </section>
 
-      <footer><div><strong>{career ? '沈鑫达 / Shen Xinda' : '阿基米达 / Archimedas'}</strong><p>{career ? 'Statistics · Risk Decision · AI Creation' : 'Statistics · AI Creation · Personal Expression'}</p><p>项目资料：{careerContent.updatedAt} · 页面更新：{portalContent.updatedAt} · 个人门户，非公司官方信息</p></div><a href="#top">返回顶部 ↑</a></footer>
-
-      <AmbientMusic />
+      <footer><div><strong>{career ? '沈鑫达 / Shen Xinda' : '阿基米达 / Archimedas'}</strong><p>Statistical Modeling · Decision Science · AI Agents</p><p>实习进展截至 {careerContent.updatedAt} · 个人主页，非公司官方信息</p></div><a href="#top">返回顶部 ↑</a></footer>
 
       {wechatOpen && (
         <div className="wechat-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setWechatOpen(false); }}>

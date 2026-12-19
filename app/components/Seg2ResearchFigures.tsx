@@ -25,18 +25,23 @@ export function FieldOpsPurpose({ id }: { id: string }) {
 
 export function FieldOpsEngineering({ id }: { id: string }) {
   return <g data-diagram-layout="fieldops-engineering">
-    <Caption x={24} y={30}>治理子系统 · 离线验收范围</Caption>
-    <Plate x={24} y={62} w={220} title="增量与版本" lines={['接入新增资料', '比较版本变化', '固定本轮输入']} />
-    <Plate x={280} y={62} w={220} title="解析与验证" lines={['字段与完整规则', '历史证据核对', '局部离线测试']} />
-    <Plate x={536} y={62} w={220} title="人工审核" lines={['来源与解释审查', '确认用途和限制', '保留未知与分歧']} tone="orange" />
-    <Plate x={792} y={42} w={220} title="特征治理文档" lines={['按特征批量生成']} />
-    <Plate x={792} y={153} w={220} title="策略治理文档" lines={['按策略批量生成']} />
-    <Edge id={id} d="M244 127H280" /><Edge id={id} d="M500 127H536" /><Edge id={id} d="M756 127H773V87H792" tone="orange" /><Edge id={id} d="M773 127V198H792" tone="orange" />
-    <Plate x={24} y={285} w={476} title="我的职责" lines={['负责治理子系统设计、工程推进与离线验收', '进一步承担跨 Agent 编排与集成推进']} tone="orange" />
-    <Plate x={536} y={285} w={476} title="离线批量导出 · 已验收" lines={['分别导出两类治理文档', '保留来源、版本及审查依据']} />
-    <Edge id={id} d="M902 243V285" /><Edge id={id} d="M1012 87H1026V261H942V285" />
-    <Edge id={id} d="M262 395V422H640V445" tone="orange" /><Edge id={id} d="M774 395V445" feedback />
-    <Plate x={536} y={445} w={476} title="跨 Agent 端到端验证 · 进行中" lines={['离线交付不等于远端导入、下游采用或生产上线']} pending />
+    <Caption x={24} y={32}>固定输入和规则版本</Caption>
+    <Caption x={389} y={32}>交付与复现</Caption>
+    <Caption x={746} y={32}>使用范围</Caption>
+    <Plate x={24} y={65} w={280} title="特征治理文档" lines={['核对来源、含义与时点', '记录用途和变更依据']} />
+    <Plate x={24} y={236} w={280} title="策略治理文档" lines={['解析规则与字段引用', '检查主要、辅助作用的变化']} />
+    <Plate x={389} y={65} w={273} title="离线批量导出 · 已验收" lines={['人工审查使用条件', '保存治理表及版本依据']} />
+    <Edge id={id} d="M304 120H389" />
+    <Edge id={id} d="M304 291H346V146H389"/>
+    <Plate x={389} y={236} w={273} title="独立解包复现" lines={['相同快照，重新生成', '与原归档逐项核对']} tone="orange" />
+    <Edge id={id} d="M525 175V236" tone="orange"/>
+    <Edge id={id} d="M662 120H746"/>
+    <Plate x={746} y={65} w={268} title="寻优预处理 · 已试用" lines={['团队试用治理语义库', '帮助识别字段的作用']} />
+    <Plate x={746} y={236} w={268} title="集成与上线 · 待验收" lines={['跨 Agent 端到端验证', '远端检索与生产部署']} pending />
+    <Edge id={id} d="M880 175V236" feedback/>
+    <path className="research-bracket" d="M24 395v16h990v-16" />
+    <text x="24" y="464" className="agent-title">我负责交付标准、实验取舍与复验。</text>
+    <text x="24" y="499" className="agent-copy">指定版本可以在本地复现。团队试用的范围是寻优预处理，业务效果尚待独立验证。</text>
   </g>;
 }
 

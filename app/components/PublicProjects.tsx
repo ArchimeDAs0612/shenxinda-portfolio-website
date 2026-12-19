@@ -1,4 +1,5 @@
 import { seg2Cases } from '../../content/seg2-cases';
+import { DecisionStudies } from './DecisionStudies';
 import { ScientificDiagram } from './ScientificDiagram';
 import { deepDiveHref } from './deepDiveHref';
 
@@ -19,20 +20,21 @@ const legacyAnchors: Record<string, string[]> = {
 
 export function PublicProjects() {
   return <>
-    <nav className="seg2-case-links" aria-label="项目深读">
-      <a className="button quiet" href={deepDiveHref('p04')}>FieldOps：字段能用在哪条策略里？</a>
-      <a className="button quiet" href={deepDiveHref('p02')}>支付风控：被拒后又通过，算误伤吗？</a>
+    <div id="ai" className="studies-anchor"><DecisionStudies /></div>
+    <nav className="seg2-case-links case-reading" aria-label="项目深读">
+      <a className="button quiet" href={deepDiveHref('p04')}><span>工程案例</span>字段能用在哪条策略里？</a>
+      <a className="button quiet" href={deepDiveHref('p02')}><span>建模案例</span>被拒后又通过，算误伤吗？</a>
     </nav>
-    <nav className="portal-project-grid seg2-directory" aria-label="项目目录">
+    <nav id="case-directory" className="portal-project-grid seg2-directory" aria-label="项目目录">
       {seg2Cases.map((project) => <a className="portal-project" href={`#${project.id}`} key={project.id}>
         <div className="portal-project-meta"><span className="portal-project-number">{project.number}</span><span className="status">{project.status}</span></div>
-        <h3>{entryTitles[project.id]}<span className="case-entry-arrow" aria-hidden="true">↘</span></h3>
+        <h3>{entryTitles[project.id]}</h3>
         <p className="project-question">{project.problem}</p>
       </a>)}
     </nav>
     <section id="research-details" className="seg2-cases" aria-label="项目、个人贡献与交付">
       {seg2Cases.map((project) => <article id={project.id} className="seg2-case" key={project.id} aria-labelledby={`${project.id}-title`}>
-        {project.id === 'fieldops' && <span id="ai" className="anchor-alias" />}
+
         <header className="seg2-case-heading">
           <div><span className="status">{project.status}</span><h3 id={`${project.id}-title`}>{project.title}</h3><p>{project.problem}</p></div>
           <dl className="seg2-case-summary"><div><dt>我负责什么</dt><dd>{project.contribution}</dd></div><div><dt>交付到哪一步</dt><dd>{project.delivery}</dd></div></dl>
@@ -44,7 +46,7 @@ export function PublicProjects() {
           <ScientificDiagram kind={figure.kind} />
           <dl className="seg2-figure-contribution"><div><dt>我的判断与推进</dt><dd>{figure.contribution}</dd></div><div><dt>形成的交付</dt><dd>{figure.delivery}</dd></div></dl>
         </section>)}
-        <a className="case-back-link" href="#projects">回到项目目录 ↑</a>
+        <a className="case-back-link" href="#case-directory">回到项目目录</a>
       </article>)}
     </section>
   </>;

@@ -1,20 +1,109 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>字段能用在哪条策略里？｜阿基米达</title><meta name="description" content="字段名称像，不代表口径相同；两个字段常一起出现，也不代表规则彼此依赖。FieldOps 把字段、规则与历史证据放在一起，让研究者查得到一项判断的依据。"><link rel="stylesheet" href="../project.css"></head>
-<body><a class="skip" href="#main">跳到案例正文</a><nav aria-label="案例导航"><a href="https://archimedas0612.github.io/#projects">返回公开主页 · 项目</a><a href="#status">查看交付状态</a></nav><main id="main">
-<header><p class="kicker">P04 / FieldOps</p><h1>字段能用在哪条策略里？</h1><p class="intro">字段名称像，不代表口径相同；两个字段常一起出现，也不代表规则彼此依赖。FieldOps 把字段、规则与历史证据放在一起，让研究者查得到一项判断的依据。</p></header>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>字段能用在哪条策略里？｜阿基米达</title>
+  <meta name="description" content="FieldOps 特征与策略联合治理。通过一个引用次数不变的例子，解释如何核对用途变化、复现治理表，以及团队如何试用治理语义库。">
+  <link rel="stylesheet" href="../project.css">
+  <link rel="stylesheet" href="note.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到案例正文</a>
+  <nav aria-label="案例导航">
+    <a href="../../#case-directory">返回项目目录</a>
+    <a href="#status">查看交付状态</a>
+  </nav>
+  <main id="main">
+    <header>
+      <p class="kicker">FieldOps / 特征与策略联合治理</p>
+      <h1>字段能用在哪条策略里？</h1>
+      <p class="intro">一条策略更新后，字段的引用次数没变，它在决策中的作用却可能完全不同。我在 FieldOps 里把字段定义、策略条件和历史版本放在一起，让接手的人能查清每个判断的依据。</p>
+    </header>
 
-<dl class="summary"><div><dt>我的职责</dt><dd>负责联合治理子系统的设计、工程推进和离线验收；明确用途边界、对象关系及人工审核条件。后续承担多个 Agent 子模块的编排与集成推进。</dd></div><div><dt>交付状态</dt><dd>联合治理系统可在本地运行。按特征与按策略批量生成、导出治理文档已离线验收；跨 Agent 端到端验证仍在推进。</dd></div></dl>
-<section aria-labelledby="inputs"><h2 id="inputs">三类输入，各回答一个问题</h2><ul class="inputs"><li><strong>特征资产：</strong>字段描述什么对象、如何统计，有哪些使用条件？</li><li><strong>历史快照：</strong>在已观察的版本与时段里，质量、关系与历史表现如何？</li><li><strong>策略配置：</strong>哪项条件实际引用了这个字段，它在什么逻辑组合里起作用？</li></ul><p>P03 钱包与外卖字段研究先交付了语义、使用条件和分业务治理方法。本项目的新增工作是把这些方法同策略解析、历史证据和对象级知识交付连成可运行的系统。</p></section>
-<section aria-label="工程架构"><figure class="flow"><figcaption>进入系统的资产如何变成两类知识文档</figcaption><ol>
-<li><span class="tag">确定性程序 · 本地实现</span><h3>还原条件与引用</h3><p>从已支持的策略配置解析条件组合，追溯规则实际引用的字段，保留版本。</p></li>
-<li><span class="tag">统计计算 · 本地验证</span><h3>度量质量与历史关系</h3><p>在可比业务和观察范围内检查字段质量、共现及历史效能，不据相关性画依赖边。</p></li>
-<li><span class="tag">语义判断 · 人工审核</span><h3>形成可复核的宗族解释</h3><p>结合对象、口径与使用条件，审查哪些字段可以放在同一语义族；不凭相似名称归并。</p></li>
-<li><span class="tag">知识交付 · 已离线验收</span><h3>按特征、按策略导出</h3><p>将解释、来源、版本和审查依据编入对象文档，便于核对与交接。</p></li>
-<li class="planned"><span class="tag">集成中 · 未计入离线验收</span><h3>供跨 Agent 和检索使用</h3><p>知识产物可作为后续检索输入。远端导入、实际消费与生产部署分别验证。</p></li></ol><p class="note">这是公开的方法示意，不是内部部署图。规则解析和统计计算不归为大模型推理。</p></figure></section>
-<section aria-labelledby="methods"><h2 id="methods">三类容易混淆的判断</h2>
-<details open><summary>引用、依赖与共现，如何区分？</summary><p>配置中出现某字段，是可回查的引用；它与其他条件如何共同决定规则是否满足，要看逻辑结构。共现只说明对象在指定范围一起出现。Lift 描述相对于独立情形的共现强度，不证明因果；不把整个资产库或生产流量上的 Lift 验证写成既成事实。</p></details>
-<details><summary>LLM 在字段语义识别中处在什么位置？</summary><p>机器可以提出语义候选，但名称相似不能代替字段合同、计算口径与使用时点。即使利用 LLM 辅助解释，没有可追溯依据的结论也应留待人工确认。这里不宣称 LLM 自动完成了字段归类或策略审批。</p></details>
-<details><summary>离线验收具体验了什么？</summary><p>评分与首页看板已有功能验收；部分配置的条件解析、关系查询和历史评价有本地工程验证记录。对象文档能够分别按特征与策略批量生成并导出。以上不等于所有来源均已接入，或远端 RAG 已经消费这些文档。</p></details></section>
-<section aria-labelledby="deliverables"><h2 id="deliverables">研究者可以带走什么</h2><p>查一个字段，可以带走它的使用条件及被哪些规则引用的依据；查一条策略，可以回看它依赖的条件、涉及的对象和对应证据。这两类文档为后续 Pattern 候选研究提供输入，而不是自动生成已验证的模式。</p></section>
-<section class="status" id="status"><h2>系统部署在哪里？</h2><p><strong>已确认的是本地工程实现与离线交付。</strong>跨 Agent 集成仍在验证中。没有把远端知识入库、下游检索消费、无人值守运行或完整生产上线列为已完成成果。</p></section>
-</main><footer><a href="../p02/index.html">另一篇：支付风控候选研究</a><a href="https://archimedas0612.github.io/#contact">联系阿基米达</a></footer></body></html>
+    <dl class="summary">
+      <div>
+        <dt>我的职责</dt>
+        <dd>负责治理子系统的设计与离线验收，确定用途分类、版本核对和人工复核的标准，推进多个 Agent 的编排实验。</dd>
+      </div>
+      <div>
+        <dt>交付进展</dt>
+        <dd>我从独立软件包复现了指定快照下的治理表。团队已在阈值寻优的预处理环节试用语义库，生产部署仍待验收。</dd>
+      </div>
+    </dl>
+
+    <section class="example" aria-labelledby="change">
+      <h2 id="change">次数没变，作用变了</h2>
+      <p>以图书推荐为例，假设同一条规则在两个版本里都引用了“阅读难度”。</p>
+      <dl class="comparison">
+        <div>
+          <dt>旧版 · 辅助限制</dt>
+          <dd>先按读者喜欢的主题选书，再剔除难度不合适的书。</dd>
+        </div>
+        <div>
+          <dt>新版 · 主要依据</dt>
+          <dd>先按读者的阅读水平匹配难度，由此选出候选书目。</dd>
+        </div>
+      </dl>
+      <p>只统计引用次数，两版看起来一样。要找出“主要按难度选书”的规则，沿用旧表就会漏掉新版。因此我在验收时会核对字段在完整条件中的作用，并追溯到对应版本。</p>
+    </section>
+
+    <section aria-labelledby="inputs">
+      <h2 id="inputs">从字段定义追到策略条件</h2>
+      <p>早期的<a href="../../#feature-research">钱包与外卖字段治理</a>整理了各业务的字段含义和使用条件。FieldOps 再把这些定义与规则、历史记录关联起来。</p>
+      <ul class="inputs">
+        <li><strong>特征资产</strong>　描述的对象是谁，采用什么统计口径，决策时是否可用？</li>
+        <li><strong>策略配置</strong>　哪条规则引用了它，与哪些条件一起起作用？</li>
+        <li><strong>历史快照</strong>　在可比的版本和时间范围内，数据质量和历史表现如何？</li>
+      </ul>
+    </section>
+
+    <section aria-label="工程架构">
+      <figure class="flow">
+        <figcaption>从规则解析到离线交付</figcaption>
+        <ol>
+          <li><span class="tag">确定性程序</span><h3>还原条件与引用</h3><p>解析已支持的配置，记录条件组合、引用字段和版本，保留可回查的依据。</p></li>
+          <li><span class="tag">统计计算</span><h3>检查质量与关系</h3><p>在同一业务范围内比较缺失、共现与历史效能，把统计关联和逻辑依赖分开记录。</p></li>
+          <li><span class="tag">人工复核</span><h3>判断语义和用途</h3><p>按主体、口径和使用条件判断哪些特征属于同一宗族。遇到证据冲突，标出待核项。</p></li>
+          <li><span class="tag">离线导出</span><h3>按特征、按策略交付</h3><p>查特征可看用途限制和引用它的规则。查策略可看条件结构、所用特征和审核记录。</p></li>
+        </ol>
+      </figure>
+    </section>
+
+    <section aria-labelledby="methods">
+      <h2 id="methods">哪些判断需要额外证据？</h2>
+      <details open>
+        <summary>引用、依赖与共现，如何区分？</summary>
+        <p>引用看配置中是否出现了字段。依赖要看条件组合，例如缺少该条件时，规则还能否通过其他分支成立。共现只记录对象一起出现的情况。Lift 衡量共现相对独立假设有多强，单凭这个值无法确定逻辑依赖或因果关系。</p>
+      </details>
+      <details>
+        <summary>LLM 能判断两个字段是否属于同一宗族吗？</summary>
+        <p>语言模型可以提出候选解释。即使字段名称相近，也要核对字段合同里的统计主体、计算方式和使用时点。证据不足时，保留分歧交给人工复核。条件解析和统计计算由程序执行。</p>
+      </details>
+      <details>
+        <summary>交付包解压到新目录，还能复现同一份治理表吗？</summary>
+        <p>我把独立软件包解压到新的目录，使用同一份输入快照重新生成治理表，逐项比对归档结果。复验范围限于这份快照和本地运行环境。换到远端，还需单独验证运行环境、数据接入和实际调用。</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="deliverables">
+      <h2 id="deliverables">我和团队如何分工</h2>
+      <p>团队确定业务目标和优先级，提供已有工程与运行材料。我把业务问题拆成可检验的条件，选择对照实验，审查差异并决定哪些结果可以交付。AI 编程工具协助实现、运行对照和整理结果。</p>
+      <p>这也引出了后续的<a href="../../#orchestration">多 Agent 编排实验</a>。当不同 Agent 交接任务时，怎样让下一步拿到正确版本，又能在中断后只重做必要的部分？</p>
+    </section>
+
+    <section class="status" id="status">
+      <h2>团队用到了哪一步？</h2>
+      <dl class="handoff">
+        <div><dt>本地已验收</dt><dd>特征与策略文档可批量生成和导出，独立包已通过快照复验。可用性评分和首页看板也已完成功能验收。</dd></div>
+        <div><dt>团队已试用</dt><dd>团队在<a href="../../#optimization">阈值寻优</a>的预处理环节试用治理语义库。目前没有可归因的业务收益结论。</dd></div>
+        <div><dt>待验收</dt><dd>跨 Agent 端到端集成、远端 RAG 入库与实际检索调用、生产部署仍需分别验证。</dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer>
+    <a href="../p02/index.html">阅读支付风控候选研究</a>
+    <a href="../../#contact">联系阿基米达</a>
+  </footer>
+</body>
+</html>

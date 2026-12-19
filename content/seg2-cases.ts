@@ -13,17 +13,17 @@ export type Seg2Case = {
   links?: readonly { label: string; href: string }[];
 };
 
-// 页面与本人新简历对齐的日期，不替代各项目的阶段验收日期。
-export const seg2ContentUpdatedAt = '2026-11-20';
+// 实习进展的资料截止日。
+export const seg2ContentUpdatedAt = '2026-12-15';
 
 export const seg2Cases: readonly Seg2Case[] = [
   {
     id: 'fieldops', number: '01',
     title: 'FieldOps：特征 × 策略联合治理',
     status: '离线导出已验收 · 集成验证中',
-    problem: '让分散的特征、规则和使用证据，成为可持续更新、可审查的治理知识，为 Pattern 发现与策略研究提供可信输入。',
-    contribution: '我负责 FieldOps 特征与策略治理子系统的设计与离线验收。我的工作也从单个子系统延伸到多个 Agent 子模块的编排与集成。',
-    delivery: '系统已能按特征和策略批量生成、导出治理知识文档。端到端验证仍在推进；离线导出不等于远端入库或生产上线。',
+    problem: '同一个字段在不同策略里起什么作用？我把字段含义、使用条件和规则引用整理成接手人能核查的文档。',
+    contribution: '我负责 FieldOps 治理子系统的设计与离线验收，并推进多个 Agent 子模块的编排与集成。我选择对照任务，定义怎样算交付正确，再审查错误和返工原因。',
+    delivery: '我在独立目录解包，复现了特征和策略治理表，并逐项核对归档。团队已在寻优预处理中试用治理语义库。整体集成与生产上线仍待验收。',
     tags: ['特征与策略治理', '用途评价', '证据与版本'],
     figures: [
       {
@@ -33,8 +33,8 @@ export const seg2Cases: readonly Seg2Case[] = [
       },
       {
         kind: 'fieldops-engineering', title: '工程交付与迭代',
-        contribution: '把增量接入、版本变化、规则解析、历史验证与人工审查组织为工程流程；使用测试与 Checkpoint 恢复约束 AI 辅助执行。',
-        delivery: '离线验收覆盖特征文档和策略文档的批量生成与导出。RAG 接入与周期调度仍在推进，未计入此次验收。',
+        contribution: '版本交接时，我把字段的作用也列入核对项。即使引用次数没变，字段也可能从辅助条件变成主要判断依据。',
+        delivery: '本地复现覆盖指定版本的离线导出。语义库已有预处理试用记录，远端 RAG 消费与周期调度尚待验证。',
       },
     ],
   },
@@ -42,9 +42,9 @@ export const seg2Cases: readonly Seg2Case[] = [
     id: 'risk-pattern', number: '02',
     title: 'FP 研究与 Pattern 发现',
     status: '研究与交付已结项',
-    problem: '围绕短窗口支付受阻，寻找既有策略命中群中的额外信息，判断哪些候选值得进一步复核。',
+    problem: '一次支付被拒，短时间后又通过，能推断第一次是误伤吗？我从配对订单里寻找值得复核的线索。',
     contribution: '我将背景样本与补充样本合并去重，并核对代理标签的来源：用于研究的正例均来自补充样本。因此，模型可能学到的是样本来源差异，而非真实风险。',
-    delivery: '短窗口复盘、非限额建模、宽特征消融、候选回放与反证，以及恢复交接均已完成，沉淀为 Pattern Discovery SOP。研究结项不等于误伤认证、真实 OOT 验证、正式策略上线或业务收益。',
+    delivery: '我把短窗复盘、非限额建模、宽特征消融、候选回放与反证整理成 Pattern Discovery SOP，完成恢复交接。研究结项不等于误伤认证，真实跨期验证（OOT）与业务收益需另行核实。',
     tags: ['PySpark GBT', '特征消融', '完整路径回放'],
     figures: [
       {

@@ -31,7 +31,7 @@ for (const relativePath of [...requiredDirectories, ...requiredFiles]) {
   if (!existsSync(join(projectRoot, relativePath))) errors.push(`缺少：${relativePath}`);
 }
 
-const pageSource = readFileSync(pagePath, 'utf8') + readFileSync(join(projectRoot, 'app/components/PortfolioHero.tsx'), 'utf8') + readFileSync(join(projectRoot, 'app/components/PublicProjects.tsx'), 'utf8');
+const pageSource = readFileSync(pagePath, 'utf8') + readFileSync(join(projectRoot, 'app/components/PortfolioHero.tsx'), 'utf8') + readFileSync(join(projectRoot, 'app/components/PublicProjects.tsx'), 'utf8') + readFileSync(join(projectRoot, 'app/components/DecisionStudies.tsx'), 'utf8');
 const portalSource = readFileSync(join(projectRoot, 'content/portal-content.ts'), 'utf8');
 const layoutSource = readFileSync(join(projectRoot, 'app/layout.tsx'), 'utf8');
 const contentSource = readFileSync(contentPath, 'utf8') + readFileSync(join(projectRoot, 'content/brand-content.ts'), 'utf8');
@@ -48,6 +48,10 @@ const riskSources = [careerSource, caseSource, ...['content/project-evidence.ts'
 if (riskSources.some(source => /XGBoost\s*\/\s*LightGBM|LGBM\s*(?:宽特征)?消融|LightGBM 的平均精度|LightGBM 移除一组特征/.test(source))) errors.push('旧模型归属仍出现在 P02 文案或图解中');
 for (const href of ['https://github.com/ArchimeDAs0612/archimeda-risk-lab', 'https://archimedas0612.github.io/archimeda-risk-lab/']) if (!caseSource.includes(href)) errors.push('缺少公开实验室的真实入口');
 const ids = new Set([...pageSource.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
+// Include the data-driven project and figure targets rendered by PublicProjects.
+for (const match of caseSource.matchAll(/(?:id|kind): '([\w-]+)'/g)) {
+  ids.add(match[1] === 'risk-lab' && match[0].startsWith('kind:') ? 'risk-lab-method' : match[1]);
+}
 const literalAnchors = [...pageSource.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
 
 for (const anchor of literalAnchors) {

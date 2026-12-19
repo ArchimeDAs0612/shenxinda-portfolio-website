@@ -50,7 +50,17 @@ try {
     await page.waitForFunction(() => [...document.querySelectorAll('.hero img')].every((image) => image.complete && image.naturalWidth > 0));
     assert.equal(await page.getByRole('heading', { name: '阿基米达', exact: true }).count(), 1);
     assert.equal(await page.getByText('沈鑫达', { exact: true }).count(), 0, 'Public view does not visibly disclose the career name');
-    assert.equal(await page.locator('.hero-role').innerText(), '用统计理解世界，用 AI 创作表达。');
+    assert.equal(await page.locator('.hero-role').innerText(), '统计建模 · 智能决策 · Agent 研发');
+    const portrait = await page.locator('.portrait-aperture').boundingBox();
+    assert(portrait && portrait.y > 0 && portrait.y + portrait.height <= viewport.height, 'Portrait is visible on arrival');
+    const settings = page.locator('.nav .music-options');
+    await settings.click();
+    const panel = await page.locator('#music-settings').boundingBox();
+    assert(panel && panel.x >= 0 && panel.x + panel.width <= viewport.width, 'Volume panel fits the viewport');
+    await page.keyboard.press('Tab');
+    assert(await page.locator('#music-volume').evaluate(el => document.activeElement === el));
+    await page.keyboard.press('Escape');
+    assert.equal(await settings.getAttribute('aria-expanded'), 'false');
     const projectEntry = page.getByRole('navigation', { name: '首页项目入口' });
     for (const [name, href] of [['查看项目', '#projects'], ['FieldOps 联合治理', 'work/p04/index.html'], ['支付风控研究', 'work/p02/index.html']]) {
       const link = projectEntry.getByRole('link', { name, exact: true });
@@ -76,7 +86,7 @@ try {
     // Public identity is an alias, not a gate that removes approved career content.
     for (const id of ['internships', 'projects', 'education']) assert.equal(await page.locator(`#${id}`).isVisible(), true, `Public ${id} must remain visible`);
     for (const company of ['didi', 'zeekr']) {
-      assert.equal(await page.locator(`.internship-${company} .internship-bullets > li`).count(), company === 'didi' ? 3 : 4);
+      assert.equal(await page.locator(`.internship-${company} .internship-bullets > li`).count(), 4);
       await page.locator(`.internship-${company}`).scrollIntoViewIfNeeded();
       await page.waitForFunction((name) => [...document.querySelectorAll(`.internship-${name} img`)].every(img => img.complete && img.naturalWidth > 0), company);
       assert.equal(await page.locator(`.internship-${company} .company-logo`).isVisible(), true);
@@ -123,7 +133,7 @@ try {
     assert.doesNotMatch(await page.locator('main').innerText(), /2027届校招|2027届应届/);
     assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /阿基米达/);
     assert.equal(await page.locator('.hero-proof a').count(), 3);
-    for (const company of ['didi', 'zeekr']) assert.equal(await page.locator(`.internship-${company} .internship-bullets > li`).count(), company === 'didi' ? 3 : 4);
+    for (const company of ['didi', 'zeekr']) assert.equal(await page.locator(`.internship-${company} .internship-bullets > li`).count(), 4);
     assert.match(await page.locator('.internship-didi').innerText(), /FieldOps.*FP.*钱包与外卖字段治理/s);
     const zeekrText = await page.locator('.internship-zeekr').innerText();
     assert.match(zeekrText, /日均3,?000\+条销售记录/);
@@ -152,12 +162,31 @@ try {
     for (const id of ['ai', 'risk-phase-0', 'risk-phase-1', 'risk-phase-2', 'ai-case-0', 'ai-case-1']) {
       assert.equal(await page.locator(`#${id}`).count(), 1, `Legacy ${id} anchor remains unique`);
       assert(await page.locator(`#${id}`).evaluate(n => {
-        const target = n.closest('.seg2-case');
+        const target = n.closest('.seg2-case, .studies-anchor');
         return target && target.getBoundingClientRect().width > 0 && !target.closest('details:not([open])');
       }), `Legacy ${id} lands in a visible case`);
     }
+    for (const [anchor, before, after, initial, changed] of [
+      ['orchestration', '只转述需求', '限定归档版本', '逐项比对通过', '新输入重算'],
+      ['optimization', '调整前', '收紧策略甲', '乙仍命中 C', '都命中 C'],
+    ]) {
+      const study = page.locator('#' + anchor);
+      await page.locator('.study-links a[href="#' + anchor + '"]').click();
+      assert.equal(new URL(page.url()).hash, '#' + anchor);
+      assert.match(await study.getByRole('status').innerText(), new RegExp(initial));
+      const toggle = study.getByRole('button', {name:before});
+      await toggle.click();
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+      assert.match(await study.getByRole('status').innerText(), new RegExp(changed));
+      if(anchor === 'optimization') assert.equal(await study.locator('tbody tr').last().getByLabel('命中',{exact:true}).count(), 5);
+      await study.getByRole('button',{name:after}).click();
+      assert.match(await study.getByRole('status').innerText(), new RegExp(initial));
+      await study.locator('summary').click();
+      assert(await study.locator('details[open] p').first().isVisible());
+      await study.locator('summary').click();
+    }
     const fieldOpsText = await page.locator('#fieldops').innerText();
-    for (const capability of [/治理子系统的设计与离线验收/, /已评审|通过评审/, /集成验证中/, /编排与集成/, /评价/, /规则.*解析|解析.*规则/s, /知识/, /人工审核|人工审查/, /RAG/, /周期调度/, /仍在推进|继续推进|推进中/]) assert.match(fieldOpsText, capability);
+    for (const capability of [/治理子系统的设计与离线验收/, /已评审|通过评审/, /集成验证中/, /编排与集成/, /评价/, /规则.*解析|解析.*规则/s, /知识/, /人工审核|人工审查/, /RAG/, /周期调度/, /整体集成与生产上线仍待验收/]) assert.match(fieldOpsText, capability);
     assert.match(fieldOpsText, /生产.*(?:未|待)|不.*(?:上线|生产)|不代表.*(?:上线|生产)/s);
     const labText = await page.locator('#risk-lab').innerText();
     assert.match(labText, /Risk Decision Lab/);
@@ -195,7 +224,7 @@ try {
     await page.waitForFunction(() => document.querySelector('.portal-share [role="status"]').textContent === '请长按下方网址复制');
     assert.equal(await page.locator('.portal-share > a').getAttribute('href'), 'https://archimedas0612.github.io/career/');
     await page.evaluate(() => { delete navigator.clipboard.writeText; });
-    for (const id of ['internships', 'education', 'about', 'projects', 'fieldops', 'fieldops-engineering', 'risk-pattern', 'feature-research', 'risk-lab', 'exploration', 'contact']) { await page.locator(`#${id}`).scrollIntoViewIfNeeded(); await page.waitForTimeout(120); assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${id} overflow ${viewport.width}`); await page.screenshot({ path: `${output}/${viewport.width}-${id}.png` }); }
+    for (const id of ['internships', 'education', 'about', 'projects', 'orchestration', 'optimization', 'fieldops', 'fieldops-engineering', 'risk-pattern', 'feature-research', 'risk-lab', 'exploration', 'contact']) { await page.locator(`#${id}`).scrollIntoViewIfNeeded(); await page.waitForTimeout(120); assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${id} overflow ${viewport.width}`); await page.screenshot({ path: `${output}/${viewport.width}-${id}.png` }); }
     assert.equal(await page.locator('#projects .seg2-case .research-svg[role="img"]').count(), 6);
     const figureIds = ['fieldops-purpose', 'fieldops-engineering', 'risk-discovery', 'risk-validation', 'field-governance', 'risk-lab-method'];
     for (const id of figureIds) {
@@ -210,7 +239,7 @@ try {
     assert.match(await page.locator('#risk-discovery .research-svg').textContent(), /LightGBM：方案尝试/);
     for (const [id, concepts] of Object.entries({
       'risk-discovery': [/背景订单/, /补充样本/, /合并去重/, /来源偏差/, /AP 降幅大于 AUC/],
-      'fieldops-engineering': [/特征治理文档/, /策略治理文档/, /离线批量导出 · 已验收/, /跨 Agent 端到端验证 · 进行中/, /不等于远端导入、下游采用或生产上线/],
+      'fieldops-engineering': [/特征治理文档/, /策略治理文档/, /离线批量导出 · 已验收/, /独立解包复现/, /寻优预处理 · 已试用/, /集成与上线 · 待验收/],
     })) {
       const labels = (await page.locator(`#${id} .research-svg text`).allTextContents()).join(' ');
       for (const concept of concepts) assert.match(labels, concept, `${id}: missing visible evidence label ${concept}`);
@@ -276,6 +305,8 @@ try {
       await projectEntry.locator(`a[href="work/${slug}/index.html"]`).click();
       await page.getByRole('heading', { level: 1, name: question, exact: true }).waitFor();
       assert.equal(new URL(page.url()).pathname, `/work/${slug}/index.html`);
+      const target = slug === 'p04' ? '#case-directory' : '#projects';
+      assert.equal(await page.locator('nav a').first().getAttribute('href'), '../../' + target);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       const closed = page.locator('details:not([open])').first();
       const label = await closed.locator('summary').innerText();

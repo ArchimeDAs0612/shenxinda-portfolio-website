@@ -3,6 +3,7 @@ import Script from 'next/script';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import './research-editorial.css';
+import './interview.css';
 import { portalContent } from '../content/portal-content';
 
 const geistSans = Geist({
@@ -22,11 +23,11 @@ export const metadata: Metadata = {
   alternates: { canonical: portalContent.url },
   icons: { icon: new URL('favicon.svg', portalContent.url).href },
   openGraph: {
-    type: 'website', locale: 'zh_CN', siteName: '阿基米达 · 个人主页',
+    type: 'website', locale: 'zh_CN', siteName: '阿基米达 · 个人品牌门户',
     title: portalContent.title,
     description: portalContent.description,
     url: portalContent.url,
-    images: [{ url: new URL(portalContent.shareImage, portalContent.url).href, width: 1200, height: 675, alt: '阿基米达：统计、AI 创作与个人表达' }],
+    images: [{ url: new URL(portalContent.shareImage, portalContent.url).href, width: 1200, height: 675, alt: '阿基米达的个人主页' }],
   },
 };
 
