@@ -400,6 +400,10 @@ try {
       await projectEntry.locator(`a[href="work/${slug}/index.html"]`).click();
       await page.getByRole('heading', { level: 1, name: question, exact: true }).waitFor();
       assert.equal(new URL(page.url()).pathname, `/work/${slug}/index.html`);
+      // An accessible heading can appear before the CSS request finishes on a cold visit.
+      // Use the fully styled page as the baseline for width and both palette checks.
+      await page.waitForLoadState('load');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()), '#f9f7f0');
       const target = slug === 'p04' ? '#case-directory' : '#projects';
       assert.equal(await page.locator('nav a').first().getAttribute('href'), '../../' + target);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
