@@ -63,7 +63,7 @@ for (const [slug, evidence] of [['p02', ['PySpark GBT', '真实 OOT']], ['p04', 
   assert(!detail.includes('沈鑫达'), 'Public case leaked career identity');
   for (const item of evidence) assert(detail.includes(item), 'Case evidence missing: ' + item);
 }
-const assets = ['work/project.css', 'work/p04/note.css', ...styles, ...images, 'favicon.svg', 'images/brands/didi.svg', 'images/brands/zeekr.svg', posterPath, '404.html', 'from/intro.css', 'from/intro.js'];
+const assets = ['theme.js', 'work/reading.js', 'work/project.css', 'work/p04/note.css', ...styles, ...images, 'favicon.svg', 'images/brands/didi.svg', 'images/brands/zeekr.svg', posterPath, '404.html', 'from/intro.css', 'from/intro.js'];
 await Promise.all(assets.map(async (asset) => {
   const response = await get(new URL(asset, url));
   if (images.includes(asset)) assert.match(response.headers.get('content-type'), /^image\//);

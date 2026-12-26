@@ -5,10 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>页面未找到｜阿基米达</title>
-  <link rel="icon" href="https://archimedas0612.github.io/favicon.svg">
+  <link rel="icon" href="/favicon.svg">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/work/project.css">
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#fbf9f4;color:#302b24;font-family:system-ui,"PingFang SC",sans-serif;min-height:100svh;display:grid;place-items:center;padding:28px}main{max-width:560px}small{color:#8e5737;letter-spacing:.15em}h1{font-size:clamp(38px,8vw,64px);letter-spacing:-.06em;margin:24px 0}p{color:#70675a;line-height:1.9}a{display:inline-block;background:#35312b;color:#fffaf1;padding:15px 24px;border-radius:3px;text-decoration:none;margin-top:18px}a:focus-visible{outline:3px solid #8e5737;outline-offset:5px}
+    body { min-height: 100svh; display: flex; flex-direction: column; }
+    nav, main { width: min(100% - 3rem, 62rem); margin-inline: auto; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+    nav a { text-decoration: none; font-weight: 600; }
+    main { display: grid; gap: 1rem; align-items: center; grid-template-columns: 1.65fr 1fr; margin-block: auto; padding-block: 2rem 4rem; }
+    h1 { font-size: clamp(1.9rem, 5.5vw, 3.6rem); margin-bottom: 1rem; }
+    p { color: var(--sub); max-width: 24em; }
+    .links { display: flex; gap: .35rem 1.4rem; flex-wrap: wrap; align-items: center; margin-top: 1.35rem; }
+    .links a { display: inline-flex; min-height: 44px; align-items: center; margin: 0; font-size: .95rem; }
+    .compass { display: block; width: 100%; max-width: 22rem; justify-self: center; color: var(--pine); }
+    @media (prefers-reduced-motion: no-preference) {
+      .needle { transform-origin: center; animation: find .95s cubic-bezier(.18,.9,.24,1.26) both; }
+      @keyframes find { from { transform: rotate(-72deg); } to { transform: rotate(0deg); } }
+    }
+    @media (max-width: 43rem) {
+      main { grid-template-columns: 1fr; }
+      .compass { grid-row: 1; width: min(43vw, 10rem); justify-self: start; }
+    }
   </style>
 </head>
-<body><main><small>ARCHIMEDAS / 404</small><h1>这页暂时不在这里。</h1><p>可能是链接已变化。回到个人主页，继续查看创作、思考与生活记录。</p><a href="https://archimedas0612.github.io/">返回个人主页 ↗</a></main></body>
+<body>
+  <nav aria-label="导航">
+    <a href="https://archimedas0612.github.io/">阿基米达</a>
+    <button type="button" data-theme-toggle></button>
+  </nav>
+  <main>
+    <div>
+      <p class="kicker">ARCHIMEDAS / 404</p>
+      <h1>这页暂时不在这里。</h1>
+      <p>可能是链接已变化。回到个人主页，继续查看创作、思考与生活记录。</p>
+      <div class="links">
+        <a class="diagram" href="https://archimedas0612.github.io/">返回个人主页 <span aria-hidden="true">↗</span></a>
+        <a href="/#projects">查看项目</a>
+      </div>
+    </div>
+    <svg class="compass" viewBox="0 0 304 304" fill="none" aria-hidden="true">
+      <g stroke="currentColor">
+        <circle cx="152" cy="152" r="140" opacity=".25"/>
+        <circle cx="152" cy="152" r="124" stroke-width="12" stroke-dasharray="1 5.4926" opacity=".6"/>
+        <circle cx="152" cy="152" r="94" opacity=".25"/>
+        <path d="M0 152H304M152 0V304" opacity=".45"/>
+      </g>
+      <g class="needle">
+        <path d="M229 75 170 170 134 134Z" fill="var(--gold)"/>
+        <path d="M75 229 170 170 134 134Z" fill="currentColor"/>
+        <circle cx="152" cy="152" r="6" fill="var(--paper)"/>
+      </g>
+    </svg>
+  </main>
+</body>
 </html>

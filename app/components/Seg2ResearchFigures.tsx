@@ -3,7 +3,13 @@ type Tone = 'teal' | 'orange' | 'neutral';
 function Plate({ x, y, w, title, lines, tone = 'teal', pending = false }: { x: number; y: number; w: number; title: string; lines: string[]; tone?: Tone; pending?: boolean }) {
   return <g className={`agent-plate tone-${tone} ${pending ? 'pending-plate' : ''}`} transform={`translate(${x} ${y})`}><rect width={w} height={70 + lines.length * 20} rx="8" /><text x="18" y="30" className="agent-title">{title}</text>{lines.map((line, i) => <text x="18" y={57 + 20 * i} className="agent-copy" key={line}>{line}</text>)}</g>;
 }
-function Edge({ d, id, tone = 'teal', feedback = false }: { d: string; id: string; tone?: Tone; feedback?: boolean }) { return <path d={d} className={`research-edge edge-${tone} ${feedback ? 'is-provisional' : ''}`} markerEnd={`url(#${id}-arrow-${tone})`} />; }
+function Edge({ d, id, tone = 'teal', feedback = false }: { d: string; id: string; tone?: Tone; feedback?: boolean }) {
+  return <>
+    <path d={d} className={`research-edge edge-${tone} ${feedback ? 'is-provisional' : ''}`} markerEnd={`url(#${id}-arrow-${tone})`} />
+    {/* The moving highlight never turns a provisional connection into a solid one. */}
+    {!feedback && <path d={d} className={`lab-trace tone-${tone}`} pathLength="1" aria-hidden="true" />}
+  </>;
+}
 function Caption({ x, y, children }: { x: number; y: number; children: string }) { return <text x={x} y={y} className="agent-overline">{children}</text>; }
 
 export function FieldOpsPurpose({ id }: { id: string }) {

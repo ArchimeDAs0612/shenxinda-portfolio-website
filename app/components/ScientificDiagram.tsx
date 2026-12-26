@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useRef, type ReactNode } from 'react';
 import { FieldOpsPurpose, FieldOpsEngineering, RiskDiscovery, RiskValidation, FieldMethodTransfer, PublicRiskLab } from './Seg2ResearchFigures';
 
 const readingGuide = {
@@ -62,6 +65,65 @@ const diagrams = {
   'field-governance': FieldMethodTransfer, 'risk-lab': PublicRiskLab,
 };
 
+function DiagramViewport({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const pan = viewport.current;
+    const bar = controls.current;
+    if (!pan || !bar) return;
+    const [left, right] = bar.querySelectorAll('button');
+    const measure = () => {
+      const width = pan.clientWidth;
+      const total = pan.scrollWidth;
+      bar.hidden = !width || total <= width + 1;
+      if (bar.hidden) return;
+      const offset = Math.max(0, Math.min(total - width, pan.scrollLeft));
+      bar.style.setProperty('--pan-width', `${width / total * 100}%`);
+      bar.style.setProperty('--pan-x', `${offset / width * 100}%`);
+      left.setAttribute('aria-disabled', String(offset <= 1));
+      right.setAttribute('aria-disabled', String(offset >= total - width - 1));
+    };
+    measure();
+    // Details can start closed. Measure again when the panel opens or resizes.
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    observer?.observe(pan);
+    if (pan.firstElementChild) observer?.observe(pan.firstElementChild);
+    const onScreen = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => {
+        pan.classList.toggle('flow-in-view', entry.isIntersecting);
+      }, { threshold: 0.12 }) : null;
+    onScreen?.observe(pan);
+    pan.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      onScreen?.disconnect();
+      pan.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  const step = (direction: number) => {
+    const pan = viewport.current;
+    if (!pan) return;
+    const pages = Math.ceil((pan.scrollWidth - pan.clientWidth) / (pan.clientWidth * 0.9));
+    if (pages > 0) pan.scrollBy({ left: direction * (pan.scrollWidth - pan.clientWidth) / pages });
+  };
+
+  return <>
+    <div ref={viewport} id={id} className="research-pan" tabIndex={0} role="region" aria-label={`${label}，可左右滚动`}>
+      {children}
+    </div>
+    <div ref={controls} className="lab-pan-bar" hidden role="group" aria-label={label}>
+      <button type="button" aria-label="向左查看研究图" aria-controls={id} onClick={() => step(-1)}>←</button>
+      <span aria-hidden="true" />
+      <button type="button" aria-label="向右查看研究图" aria-controls={id} onClick={() => step(1)}>→</button>
+    </div>
+  </>;
+}
+
 export function ScientificDiagram({ kind, preview = false, idPrefix = '' }: { kind: string; preview?: boolean; idPrefix?: string }) {
   const resolvedKind = legacyKinds[kind] ?? kind as DiagramKind;
   const guide = readingGuide[resolvedKind];
@@ -71,13 +133,13 @@ export function ScientificDiagram({ kind, preview = false, idPrefix = '' }: { ki
   return <figure className={`research-figure${preview ? ' research-preview' : ''}`} data-research-kind={resolvedKind}>
     <figcaption className="research-heading"><span className="research-number">{guide.number}</span><div><span className="research-kicker">{guide.category}</span><strong>{guide.headline}</strong><p>{guide.summary}</p></div></figcaption>
     {!preview && <dl className="research-readout">{guide.lenses.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
-    <div className="research-pan" tabIndex={0} role="region" aria-label={`${guide.headline}，可左右滚动`}>
+    <DiagramViewport id={`${id}-viewport`} label={guide.headline}>
       <svg className="research-svg" viewBox="0 0 1040 560" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
         <title id={`${id}-title`}>{guide.headline}</title><desc id={`${id}-desc`}>{guide.description}</desc>
         <defs>{(['neutral', 'teal', 'orange'] as const).map(tone => <marker key={tone} id={`${id}-arrow-${tone}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9" className={`arrow-${tone}`} /></marker>)}</defs>
         <Diagram id={id} />
       </svg>
-    </div>
+    </DiagramViewport>
     {!preview && <>
       <div className="research-interpretation"><span>读图结论</span><p>{guide.takeaway}</p></div>
       <dl className="research-terms">{guide.terms.map(([term, explanation]) => <div key={term}><dt>{term}</dt><dd>{explanation}</dd></div>)}</dl>

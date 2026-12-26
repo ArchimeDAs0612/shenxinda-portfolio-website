@@ -11,7 +11,7 @@ const requiredDirectories = [
   'public/images/projects',
   'public/images/contact',
 ];
-const requiredFiles = ['public/work/p02/index.html', 'public/work/p04/index.html', 'public/work/project.css', 'public/favicon.svg', 'app/globals.css', 'app/layout.tsx', 'public/career/index.html', 'content/career-content.ts', 'content/seg2-cases.ts', 'public/images/brands/didi.svg', 'public/images/brands/zeekr.svg', 'public/from/xhs/index.html', 'public/from/douyin/index.html'];
+const requiredFiles = ['app/arrival.css', 'app/motion.css', 'app/lab-motion.css', 'public/theme.js', 'public/work/reading.js', 'public/work/p02/index.html', 'public/work/p04/index.html', 'public/work/project.css', 'public/favicon.svg', 'app/globals.css', 'app/layout.tsx', 'public/career/index.html', 'content/career-content.ts', 'content/seg2-cases.ts', 'public/images/brands/didi.svg', 'public/images/brands/zeekr.svg', 'public/from/xhs/index.html', 'public/from/douyin/index.html'];
 const allowedExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.svg']);
 const errors = [];
 const warnings = [];
@@ -31,7 +31,7 @@ for (const relativePath of [...requiredDirectories, ...requiredFiles]) {
   if (!existsSync(join(projectRoot, relativePath))) errors.push(`缺少：${relativePath}`);
 }
 
-const pageSource = readFileSync(pagePath, 'utf8') + readFileSync(join(projectRoot, 'app/components/PortfolioHero.tsx'), 'utf8') + readFileSync(join(projectRoot, 'app/components/PublicProjects.tsx'), 'utf8') + readFileSync(join(projectRoot, 'app/components/DecisionStudies.tsx'), 'utf8');
+const pageSource = readFileSync(join(projectRoot, 'app/components/PersonalFilm.tsx'), 'utf8') + readFileSync(pagePath, 'utf8') + readFileSync(join(projectRoot, 'app/components/PortfolioHero.tsx'), 'utf8') + readFileSync(join(projectRoot, 'app/components/PublicProjects.tsx'), 'utf8') + readFileSync(join(projectRoot, 'app/components/DecisionStudies.tsx'), 'utf8');
 const portalSource = readFileSync(join(projectRoot, 'content/portal-content.ts'), 'utf8');
 const layoutSource = readFileSync(join(projectRoot, 'app/layout.tsx'), 'utf8');
 const contentSource = readFileSync(contentPath, 'utf8') + readFileSync(join(projectRoot, 'content/brand-content.ts'), 'utf8');

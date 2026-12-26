@@ -4,6 +4,9 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import './research-editorial.css';
 import './interview.css';
+import './motion.css';
+import './lab-motion.css';
+import './arrival.css';
 import { portalContent } from '../content/portal-content';
 
 const geistSans = Geist({
@@ -37,7 +40,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        {/* Set the saved palette before the first paint, including on a cold visit. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/theme.js" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

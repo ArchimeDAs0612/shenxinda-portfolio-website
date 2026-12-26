@@ -3,60 +3,177 @@
 import { useEffect, useRef } from 'react';
 
 const openingKey = 'portfolio-opening-shown';
+const duration = 1220;
+const tau = Math.PI * 2;
+const clamp = (x: number) => Math.max(0, Math.min(1, x));
+const smooth = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
-/** A finite, optional entrance for direct mobile visits. Native dialog keeps focus contained. */
+/** Cassini ovals turn two disjoint drops into a single continuous surface. */
+function surface(ctx: CanvasRenderingContext2D, a: number, radius: number) {
+  const b2 = 2 * radius * Math.max(a, radius);
+  const outer = Math.sqrt(a * a + b2);
+  const inner = Math.sqrt(Math.max(0, a * a - b2));
+  const edge = (left: number, right: number) => {
+    for (const sign of [1, -1]) {
+      for (let i = 0; i <= 80; i++) {
+        const x = (right + left - sign * (right - left) * Math.cos(Math.PI * i / 80)) / 2;
+        const y = Math.sqrt(Math.max(0, Math.hypot(2 * a * x, b2) - x * x - a * a));
+        if (sign === 1 && !i) ctx.moveTo(x, y);
+        else ctx.lineTo(x, sign * y);
+      }
+    }
+    ctx.closePath();
+  };
+  ctx.beginPath();
+  if (inner > 0) {
+    edge(-outer, -inner);
+    edge(inner, outer);
+  } else edge(-outer, outer);
+  return outer;
+}
+
+function draw(ctx: CanvasRenderingContext2D, t: number, dark: boolean) {
+  ctx.clearRect(-180, -110, 360, 220);
+  const gather = smooth(t / .54);
+  const release = smooth((t - .53) / .34);
+  const ink = dark ? '#81ddbd' : '#0d6455';
+  const gold = dark ? '#ffcf86' : '#b2732b';
+  ctx.save();
+  ctx.rotate(-.23 + .32 * gather);
+  // The expanding surface rings follow the impact, then break into dots.
+  for (let i = 0; i < 3; i++) {
+    const phase = clamp((t - .27 - i * .08) / .56);
+    if (!phase) continue;
+    const radius = 18 + 132 * (1 - (1 - phase) ** 2);
+    ctx.globalAlpha = .42 * Math.sin(Math.PI * phase);
+    ctx.lineWidth = .9;
+    ctx.strokeStyle = i === 1 ? gold : ink;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius, radius * .48, -.25, 0, tau);
+    ctx.stroke();
+  }
+  if (release < .998) {
+    ctx.save();
+    const a = 102 * (1 - gather);
+    const r = 29 * (.76 + .24 * smooth(t / .22)) * (1 - release);
+    const wobble = 1 + .15 * Math.sin((t - .36) * 32) * Math.sin(Math.PI * smooth((t - .36) / .35));
+    ctx.scale(1 / wobble, wobble);
+    const outer = surface(ctx, a, r);
+    const shade = ctx.createLinearGradient(-outer * .8, -r, outer * .8, r);
+    shade.addColorStop(0, '#f8cc83');
+    shade.addColorStop(.25, '#b87a3b');
+    shade.addColorStop(.51, '#478878');
+    shade.addColorStop(.82, '#064638');
+    shade.addColorStop(1, '#298768');
+    ctx.globalAlpha = 1 - release;
+    ctx.fillStyle = shade;
+    ctx.fill();
+    ctx.strokeStyle = dark ? '#ffdd9f' : '#fcf0c8';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.clip();
+    for (const center of [-a, a]) {
+      const glow = ctx.createRadialGradient(center - r * .24, -r * .72, 0, center, 0, 1.1 * r);
+      glow.addColorStop(0, '#fffdf2e6');
+      glow.addColorStop(.22, '#fffef940');
+      glow.addColorStop(.8, '#051e2700');
+      glow.addColorStop(1, '#031d2f66');
+      ctx.fillStyle = glow;
+      ctx.fillRect(center - r * 1.6, -r * 1.5, r * 3.2, r * 3);
+    }
+    ctx.restore();
+  }
+  if (t > .46) {
+    // Low-discrepancy angles keep the flecks evenly spaced on both sizes.
+    for (let i = 1; i <= 126; i++) {
+      const phase = clamp((t - .46 - .18 * ((i * .317) % 1)) / .36);
+      if (!phase || phase === 1) continue;
+      const spread = 1 - (1 - phase) ** 3;
+      const angle = i * 2.39996 + spread * .65;
+      const length = 21 + spread * (40 + 100 * ((i * .713) % 1));
+      const x = length * Math.cos(angle);
+      const y = length * Math.sin(angle) * .56 + 9 * Math.sin(x * .044);
+      ctx.globalAlpha = Math.sin(Math.PI * phase) ** .65;
+      ctx.fillStyle = i % 3 ? ink : gold;
+      ctx.beginPath();
+      ctx.arc(x, y, (.85 + (i % 7) * .32) * (1 - phase ** 2), 0, tau);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 export function MobileOpening() {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const skipRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    const mobile = window.matchMedia('(max-width: 639px)');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!dialog?.showModal || !mobile.matches || reduced.matches || window.location.hash || new URLSearchParams(window.location.search).get('view') === 'career') return;
-    try { if (window.sessionStorage.getItem(openingKey)) return; } catch { /* Private modes can disable storage. */ }
+    const query = new URLSearchParams(location.search);
+    if (location.hash || query.has('from') || reduced.matches || document.hidden || window.scrollY > 8) return;
+    try { if (sessionStorage.getItem(openingKey)) return; } catch { /* Private tab. */ }
 
-    let finishTimer: number | undefined;
-    const frame = window.requestAnimationFrame(() => {
-      dialog.showModal();
-      skipRef.current?.focus({ preventScroll: true });
-      try { window.sessionStorage.setItem(openingKey, '1'); } catch { /* Animation still ends automatically. */ }
-    });
-    const close = () => { if (dialog.open) dialog.close(); };
-    const startExit = window.setTimeout(() => {
-      dialog.dataset.leaving = 'true';
-      finishTimer = window.setTimeout(close, 330);
-    }, 1050);
-    const onResize = () => { if (!mobile.matches) close(); };
-    const onReducedMotion = () => { if (reduced.matches) close(); };
-    const onVisibility = () => { if (document.hidden) close(); };
-    mobile.addEventListener('change', onResize);
-    reduced.addEventListener('change', onReducedMotion);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(startExit);
-      window.clearTimeout(finishTimer);
-      mobile.removeEventListener('change', onResize);
-      reduced.removeEventListener('change', onReducedMotion);
-      document.removeEventListener('visibilitychange', onVisibility);
-      close();
+    const mobile = window.matchMedia('(max-width: 639px)');
+    const dialog = dialogRef.current;
+    const modal = mobile.matches && query.get('view') !== 'career' && dialog?.showModal ? dialog : null;
+    const host = modal?.querySelector('.arrival-mark') ?? document.querySelector('.portrait-wrap');
+    if (!host) return;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    canvas.className = modal ? 'arrival-drops' : 'arrival-drops arrival-corner';
+    canvas.setAttribute('aria-hidden', 'true');
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    let frame: number;
+    let timeout: number;
+    const stop = () => {
+      listeners.abort();
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      if (modal?.open) modal.close();
+      canvas.remove();
     };
+
+    frame = requestAnimationFrame(start => {
+      if (!host.isConnected || location.hash || window.scrollY > 8 || reduced.matches) return stop();
+      host.appendChild(canvas);
+      if (modal) {
+        modal.showModal();
+        modal.querySelector('button')?.focus({ preventScroll: true });
+        modal.addEventListener('close', stop, options);
+      } else {
+        window.addEventListener('scroll', stop, options);
+      }
+      try { sessionStorage.setItem(openingKey, '1'); } catch { /* Automatic exit still applies. */ }
+      const scale = Math.min(2, devicePixelRatio || 1) * canvas.clientWidth / 360;
+      canvas.width = Math.ceil(360 * scale);
+      canvas.height = Math.ceil(220 * scale);
+      ctx.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height / 2);
+      timeout = window.setTimeout(stop, duration + 30);
+      const tick = (now: number) => {
+        const t = (now - start) / duration;
+        if (t >= 1) return stop();
+        draw(ctx, t, dark);
+        frame = requestAnimationFrame(tick);
+      };
+      tick(start);
+    });
+    mobile.addEventListener('change', stop, options);
+    reduced.addEventListener('change', stop, options);
+    window.addEventListener('hashchange', stop, options);
+    window.addEventListener('pagehide', stop, options);
+    document.addEventListener('visibilitychange', stop, options);
+    return stop;
   }, []);
 
   return (
-    <dialog className="mobile-opening" ref={dialogRef} aria-labelledby="mobile-opening-name" aria-describedby="mobile-opening-welcome">
-      <div className="mobile-opening-frame">
-        <div className="mobile-opening-header"><span>ARCHIMEDAS<br />PERSONAL PORTAL</span><button ref={skipRef} type="button" onClick={() => dialogRef.current?.close()}>跳过开场 <span aria-hidden="true">↗</span></button></div>
-        <div className="mobile-opening-content">
-          <p className="mobile-opening-index">A PERSONAL PERSPECTIVE / 01</p>
-          <p className="mobile-opening-name" id="mobile-opening-name">阿基米达</p>
-          <p className="mobile-opening-domains">STATISTICS · DECISION · CREATION</p>
-          <svg className="mobile-opening-signal" viewBox="0 0 360 150" aria-hidden="true"><path className="opening-rail" d="M0 75H360"/><path className="opening-gold" d="M0 125C80 125 100 20 180 75S280 125 360 25"/><path className="opening-sage" d="M0 25C80 25 100 130 180 75S280 25 360 125"/><path className="opening-paper" d="M0 75C80 75 120 25 180 75S280 75 360 75"/><circle cx="180" cy="75" r="3"/></svg>
-          <p className="mobile-opening-welcome" id="mobile-opening-welcome">从一个想法，认识一个人。<span>欢迎来到我的主页。</span></p>
-        </div>
-        <div className="mobile-opening-footer"><span>STATISTICS × HUMAN JUDGMENT</span><span>职业 · 创作 · 生活</span></div>
-      </div>
+    <dialog className="mobile-opening arrival" ref={dialogRef} aria-labelledby="mobile-opening-name" aria-describedby="mobile-opening-welcome">
+      <button type="button" className="arrival-skip" onClick={() => dialogRef.current?.close()}>跳过开场 <span aria-hidden="true">↗</span></button>
+      <div className="arrival-mark" aria-hidden="true" />
+      <p className="arrival-name" id="mobile-opening-name">阿基米达</p>
+      <p className="arrival-signature" aria-hidden="true">ARCHIMEDAS</p>
+      <p className="arrival-focus" id="mobile-opening-welcome">统计建模 · 智能决策 · Agent 研发</p>
     </dialog>
   );
 }

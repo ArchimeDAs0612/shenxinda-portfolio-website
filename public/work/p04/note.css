@@ -1,8 +1,9 @@
 .example {
   background: #193f35;
-  color: var(--paper);
+  color: #fffcf3;
   padding: clamp(1.1rem, 4vw, 2.4rem);
-  border-top: .2rem solid #aa7046;
+  border-top: .2rem solid var(--gold);
+  border-radius: 2px 2px 16px 16px;
 }
 .example p { color: #e3ece6; }
 .comparison {
@@ -28,7 +29,7 @@
   border-top: 1px solid var(--line);
 }
 .handoff dd { margin: 0; }
-.handoff dt { color: #874f2b; }
+.handoff dt { color: var(--copper); }
 .flow .tag { font-size: .875rem; }
 @media (max-width: 40rem) {
   .comparison, .handoff > div { grid-template-columns: 1fr; }

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { deepDiveHref } from './deepDiveHref';
 
-function VersionStudy() {
+export function VersionStudy() {
   const [pinned, setPinned] = useState(true);
   return <article id="orchestration" className="study">
     <div className="study-copy">
@@ -19,7 +19,7 @@ function VersionStudy() {
     </div>
     <figure className="study-figure routing">
       <figcaption>交接模拟 <span>示意版本</span></figcaption>
-      <div className="study-switch" role="group" aria-label="交接条件">
+      <div className="study-switch" role="group" aria-label="交接条件" data-end={pinned}>
         <button type="button" aria-pressed={!pinned} onClick={()=>setPinned(false)}>只转述需求</button>
         <button type="button" aria-pressed={pinned} onClick={()=>setPinned(true)}>限定归档版本</button>
       </div>
@@ -34,7 +34,7 @@ function VersionStudy() {
           <path className="old-path" d="M0 22 C58 22 58 50 100 50"/>
           <path className="new-path" d="M0 78 C58 78 58 50 100 50"/>
         </svg>
-        <span>{pinned ? '版本一致' : '版本不符'}</span>
+        <span key={String(pinned)}>{pinned ? '版本一致' : '版本不符'}</span>
       </div>
       <p role="status">{pinned ? '只读取指定归档，接手方交回原版本，逐项比对通过。' : '这次接手方用了新输入重算。格式正确，结果却和归档不同。'}</p>
     </figure>
@@ -44,7 +44,7 @@ function VersionStudy() {
 // A tiny, invented set explains set union without exposing any real data, cutoffs or volumes.
 const orders = ['A','B','C','D','E','F'];
 const policyB = ['C','D','E'];
-function CoverageStudy() {
+export function CoverageStudy() {
   const [adjusted, setAdjusted] = useState(true);
   const policyA = adjusted ? ['A','B'] : ['A','B','C'];
   const coverage = new Set([...policyA,...policyB]);
@@ -67,14 +67,19 @@ function CoverageStudy() {
     </div>
     <figure className="study-figure coverage">
       <figcaption>订单覆盖 <span>虚构示例</span></figcaption>
-      <div className="study-switch" role="group" aria-label="策略甲的阈值">
+      <div className="study-switch" role="group" aria-label="策略甲的阈值" data-end={adjusted}>
         <button type="button" aria-pressed={!adjusted} onClick={()=>setAdjusted(false)}>调整前</button>
         <button type="button" aria-pressed={adjusted} onClick={()=>setAdjusted(true)}>收紧策略甲</button>
       </div>
       <table aria-label="虚构订单在不同策略下的命中情况">
         <thead><tr><th scope="col">订单</th>{orders.map(o=><th scope="col" key={o}>{o}</th>)}</tr></thead>
         <tbody>{rows.map(row=><tr key={row.name}><th scope="row">{row.name}</th>
-          {orders.map(o=><td key={o}><span aria-label={row.matches.includes(o)?'命中':'未命中'} role="img">{row.matches.includes(o)?'●':'–'}</span></td>)}
+          {orders.map(o => {
+            const hit = row.matches.includes(o);
+            return <td key={o}>
+              <span key={o === 'C' ? String(adjusted) : o} aria-label={hit ? '命中' : '未命中'} role="img">{hit ? '●' : '–'}</span>
+            </td>;
+          })}
         </tr>)}</tbody>
       </table>
       <p role="status">{adjusted ? '甲不再命中 C，但乙仍命中 C。合并后依然覆盖 A 至 E。' : '甲和乙都命中 C。合并时只算一次，共覆盖 A 至 E。'}</p>
